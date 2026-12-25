@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3434"><meta name="robots" content="noindex,nofollow">
+<title>Le Parloir · Qwen3 0.6B</title>
+<style>
+:root{color-scheme:light;--ink:#0b3434;--faint:#536762;--gold:#ffbd38;--paper:#fffdf7;--line:#d7dbce;--hot:#983b1a;font:100%/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f4f1e6}
+*{box-sizing:border-box}body{margin:0;padding-bottom:env(safe-area-inset-bottom);background-image:radial-gradient(#dedbcf .65px,transparent .75px);background-size:6px 6px;min-height:100vh}
+header{padding-top:env(safe-area-inset-top);background:var(--ink);color:#fff6dc;border-bottom:4px solid var(--gold)}
+.wrap{max-width:1060px;margin:auto;padding:0 26px}
+header .wrap,.row,.brand,.numbers,.tabs,button{display:flex;align-items:center}
+.row,header .wrap{justify-content:space-between;gap:12px}
+header .wrap{min-height:73px}
+.brand{gap:12px;font-family:Georgia,serif;letter-spacing:-1px;font-size:1.85rem;font-weight:900}
+.device{font:700 .84rem/1.3 ui-monospace,Consolas,monospace;letter-spacing:.015em;text-align:right}
+.device small{font:500 .82rem/1.2 system-ui;color:#bad6ce;display:block;margin-top:3px}
+main.wrap{padding-top:32px;padding-bottom:26px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif;letter-spacing:-.035em;line-height:1.13}
+h1{font-size:clamp(1.9rem,4vw,2.5rem)}h2{font-size:1.6rem}h3{font-size:1.3rem}
+.top{margin-bottom:21px;align-items:flex-end}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{min-height:44px;justify-content:center;gap:9px;background:transparent;border:1px solid var(--line);border-radius:11px;font-weight:700;padding:8px 14px}
+button:hover:not(:disabled){filter:brightness(.97);border-color:var(--ink)}
+button:disabled{cursor:default;opacity:.55}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #d56a01;outline-offset:3px}
+button svg{width:20px;height:20px;flex-shrink:0}
+[hidden]{display:none!important}.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--paper);border-radius:18px;border:1px solid #c2c8ba;box-shadow:0 4px 0 #173e3210;overflow:hidden;min-width:0}
+.tabs{padding:4px;gap:3px;border:1px solid #cccec0;border-radius:13px;background:#e6e5d9}
+.tabs button{min-height:37px;font-size:.94rem;padding:6px 15px;border-radius:9px;border:0;color:var(--faint);flex:1}
+button[aria-pressed=true]{background:var(--ink);color:white;box-shadow:0 2px 4px #0001}
+.pad{padding:22px 23px}
+.tag{color:var(--hot);letter-spacing:.115em;text-transform:uppercase;font:800 .78rem/1.45 ui-monospace,Consolas,monospace}
+.art{background:#aecdc2;isolation:isolate;position:relative;display:flex;justify-content:center;align-items:center;gap:22px;padding:16px 0 14px;border-bottom:1px solid #c4cbbc}
+.art .scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.actor{display:grid;place-items:center}
+.actor svg{width:108px;height:108px;filter:drop-shadow(0 3px 0 #09242544)}
+.actor b{font-size:.92rem;line-height:1.35;background:var(--ink);color:white;border-radius:22px;padding:3px 16px;z-index:1;margin-top:-8px;border:1.5px solid #fffce5}
+.versus{padding:0 10px 6px;line-height:1;background:#fff9e9;font-weight:900;font-size:1.45rem;box-shadow:0 2px var(--ink);border-radius:20px;letter-spacing:.08em;transform:rotate(-7deg);border:1px solid}
+.caption{margin:8px 0 13px;font-size:1.04rem;line-height:1.48}
+.namebox{position:relative;display:block;margin-top:5px}
+select{width:100%;max-width:100%;padding:8px 35px 8px 0;background:transparent;border:0;appearance:none;-webkit-appearance:none;min-height:44px;font-family:Georgia,serif;font-size:1.6rem;letter-spacing:-.03em;font-weight:bold;text-overflow:ellipsis}
+.namebox:after{content:'';position:absolute;right:9px;top:39%;border:solid var(--ink);border-width:0 2px 2px 0;width:9px;height:9px;transform:rotate(45deg);pointer-events:none}
+.note{font-size:.91rem;color:var(--faint);line-height:1.45}
+.trait{display:block;margin:5px 0}.trait b{color:var(--ink)}
+.start{width:100%;background:var(--gold);color:#102e31;border:1px solid #c28610;box-shadow:0 3px #aa730a;font-size:1.075rem;font-weight:800;min-height:52px;margin:18px 0 12px}
+.start.stop{background:#ffe2d8;border-color:#af5c39;box-shadow:0 2px #af5c39}
+.center{text-align:center}.soft{background:#e9f2eb;border-radius:11px;padding:12px 14px;font-size:.95rem}
+.soft b{display:block;margin-bottom:2px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+label{display:block;font-size:.92rem;font-weight:700;margin-bottom:6px}
+textarea{width:100%;border:1px solid #adbdb4;padding:10px 12px;border-radius:9px;resize:vertical;line-height:1.35;background:#fff;display:block;min-height:70px}
+summary{cursor:pointer;font-weight:650;min-height:36px;padding:6px 0}
+details p{margin:5px 0 10px}details[open] summary{margin-bottom:5px}
+.status{margin:2px 0 12px;font-size:.94rem;overflow-wrap:anywhere}
+progress{width:100%;height:12px;accent-color:var(--ink)}
+#err{margin:14px 0 8px;background:#fff0e8;color:#842a0c;word-break:break-word;font-size:.94rem}
+#err button{border-color:#ad7b61;margin-top:8px}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);margin:17px -5px 13px}
+.numbers div{text-align:center;padding:0 3px;min-width:0}
+.numbers div+div{border-left:1px solid var(--line)}
+.numbers b{display:block;font-size:1.42rem;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.numbers span{color:var(--faint);font-size:.84rem}
+.rights{display:grid;gap:18px;min-width:0}
+.btntext{padding:5px 0;gap:5px;border:0;font-size:.92rem;min-height:36px}
+.line{display:flex;gap:10px;align-items:start;margin:13px 0}
+.line svg{flex:none}.line div{background:#f0efe6;border-radius:0 14px 14px 14px;padding:10px 14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.line.alt{flex-direction:row-reverse}.line.alt div{background:#daeee6;border-radius:14px 0 14px 14px}
+.line b{display:block;font-size:.87rem;margin:0 0 2px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-family:inherit;font-size:1rem}
+.log{border-top:1px solid var(--line);padding:9px 0}
+.log summary{font-size:.96rem}.log summary small{font-weight:500;display:block;color:var(--faint);margin-top:5px}
+.log:first-child{margin-top:15px}
+#copy{width:100%;border-color:var(--ink);margin-top:13px}
+.scores{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+.score{display:flex;gap:3px}.score button{height:35px;width:35px;min-height:35px;padding:0}
+.ink{color:var(--ink)}
+#statusBox .tag{color:var(--faint)}
+#flow{margin-top:10px}
+#flow:empty{display:none}
+footer{margin-top:21px;line-height:1.5;font-size:.89rem;color:var(--faint)}
+footer p{max-width:76ch}
+#reset{border:0;padding:0 6px;min-height:36px}
+label[hidden]{display:none!important}@media(max-width:790px){
+.wrap{max-width:575px;padding:0 15px}header .wrap{min-height:60px}.brand{font-size:1.52rem;gap:9px}.brand svg{width:36px}
+.grid{grid-template-columns:minmax(0,1fr);gap:15px}.rights{gap:15px}main.wrap{padding-top:17px}
+.top{flex-direction:column;align-items:stretch;gap:13px;margin-bottom:13px}h1{font-size:1.82rem}
+.tabs button{padding:5px 7px;font-size:.93rem;min-height:37px}
+.actor svg{height:83px;width:83px}.art{padding:10px 0;gap:15px}.actor b{font-size:.82rem}
+.pad{padding:16px 17px}.caption{margin:4px 0 9px;font-size:1rem}.trait{margin:3px 0}
+.start{margin-top:14px}select{font-size:1.38rem}.namebox{margin:0}.note{font-size:.89rem}
+.numbers{margin:10px -6px}.numbers b{font-size:1.3rem}.numbers span{font-size:.8rem}hr{margin:14px 0}
+#results{scroll-margin-top:10px}.device{font-size:.8rem}
+}
+@media(max-width:355px){.wrap{padding:0 10px}.pad{padding:14px 12px}.score button{width:30px}.tabs button{font-size:.87rem}.brand{font-size:1.35rem}.scores{font-size:.88rem}h1{font-size:1.65rem}}
+</style></head>
+<body><header><div class="wrap"><div class="brand">
+<svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M7 5h28a6 6 0 0 1 6 6v17a6 6 0 0 1-6 6H19L7 42l2-8H7a5 5 0 0 1-5-5V11a6 6 0 0 1 5-6" fill="#ffbd38"/><path d="M11 12v15m7-15v15m7-15v15m7-15v15" stroke="#0b3434" stroke-width="3.8" stroke-linecap="round"/></svg>Le Parloir</div>
+<div class="device">Qwen3 0.6B<small id="backend">Calcul local</small></div></div></header>
+<main class="wrap">
+<div class="row top"><h1 id="title">Test de dialogue</h1><div class="tabs" role="group" aria-label="Type de test"><button data-mode="0" aria-pressed="true">Duo</button><button data-mode="1" aria-pressed="false">Gardien</button><button data-mode="2" aria-pressed="false">Journal</button></div></div>
+<div class="grid">
+<section class="card">
+<div class="art">
+<svg class="scene" viewBox="0 0 560 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#95c7c1"/><stop offset="1" stop-color="#fff3cd"/></linearGradient>
+<pattern id="net" width="14" height="22" patternUnits="userSpaceOnUse"><path d="m0 0 14 22M14 0 0 22" stroke="#2b5555" stroke-width="1" opacity=".4"/></pattern></defs>
+<path fill="url(#sky)" d="M0 0h560v180H0z"/><circle fill="#fff4bd" cx="438" cy="62" r="34"/>
+<path fill="#fff8e0" opacity=".75" d="M0 48h28q7-11 25-10 15-24 39-5 20-3 25 13h32q8 0 15 6H0M380 63h77q14-19 28-10 23-24 38 2h37v11H380"/>
+<path d="M0 116 67 73l55 38 102-38 71 30 79-30 30 14 42-20 65 25 49-22v90H0" fill="#76a79a"/>
+<path d="M0 120q40-48 92-12 22-14 66 6 40-51 105-2 40-11 90 4 64-30 102-5 61-31 105-4v58H0" fill="#477b71"/>
+<path d="M42 146h45V62H42M36 47h57v28H36z" fill="#35605c"/><path d="M31 49h67L65 25Z" fill="#123e42"/>
+<path d="M40 53h13v15H40zm17 0h14v15H57zm18 0h14v15H75z" fill="#ffd47f"/>
+<path d="M0 92h560v63H0z" fill="url(#net)"/><path stroke="#254e4b" stroke-width="4" fill="none" d="M0 92h560M16 86v70m100-70v70m100-70v70m110-70v70m110-70v70m98-70v70"/>
+<path fill="#345955" d="M0 143h560v40H0z"/><path stroke="#f2c16b" stroke-width="4" d="M0 144h560"/>
+<path d="M494 155V78" stroke="#163e3b" stroke-width="7"/><path fill="#fff4d8" stroke="#254e4b" stroke-width="4" d="M460 60h68v43h-68z"/><path fill="none" stroke="#d16037" stroke-width="3" d="M482 99V81h24v18m-30 0h36m-30 2 6 20h12l6-20"/>
+</svg><div id="actors" style="display:contents"></div></div>
+<div class="pad">
+<div class="tag" id="place"></div>
+<div class="namebox"><select id="scene" aria-label="Choisir une scène"></select></div>
+<p id="story" class="caption"></p>
+<div class="note" id="traits"></div>
+<label id="duos" style="margin:14px 0 0;font-size:.95rem"><input type="checkbox" id="guided" style="width:19px;height:19px;accent-color:var(--ink);vertical-align:middle;margin:0 7px 2px 0">Guider chaque tour de parole</label><div id="guard" hidden><hr><label for="message">Ta question à Kévin</label><textarea id="message" maxlength="280" rows="2">Pourquoi tu veux ta revanche contre Lucas ?</textarea><p class="note">Utilise uniquement des informations fictives.</p></div>
+<div id="journal" hidden><hr><div class="soft">Kévin écrit un court extrait de son journal après la scène.</div></div>
+<button id="start" class="start"><span id="symbol" aria-hidden="true">▶</span><span id="label">Lancer le test</span></button>
+<div id="activity" aria-live="polite" class="status center"></div>
+<progress value="0" max="100" id="bar" hidden aria-label="Chargement du modèle"></progress>
+<div id="err" class="soft" role="alert" hidden><p id="errorText"></p><details><summary>Détails techniques</summary><p id="reason"></p></details><button id="cpu">Réessayer sur le processeur</button></div>
+<p id="download" class="note center">Premier chargement d’environ 400 Mo, moteur inclus. Wi-Fi conseillé. Garde cet onglet ouvert.</p>
+</div></section>
+<div class="rights">
+<section class="card pad" id="results">
+<div class="row"><h2 id="output">Conversation</h2><span class="tag" id="round"></span></div>
+<div id="flow"></div><pre id="live" hidden></pre>
+<p id="empty" class="note" style="margin-top:11px">Les répliques apparaîtront ici à mesure que le modèle les écrit sur ton appareil.</p>
+<p id="warn" class="note"></p>
+<div id="metrics">
+<hr><div class="row" id="statusBox"><span class="tag">Performances</span><span class="note" id="engine">En attente</span></div>
+<div class="numbers"><div><b id="first">—</b><span>1er token</span></div><div><b id="speed">—</b><span>Tokens/s</span></div><div><b id="time">—</b><span>Durée totale</span></div></div>
+<p id="stats" class="note"></p>
+<p id="loading" class="note">Le chargement sera chronométré à part.</p>
+</div>
+<div hidden id="rate"><hr><h3>Ton avis</h3><p id="check" class="note" style="margin:8px 0 12px"></p><div id="scores"></div>
+<p class="note">De 1 (faible) à 5 (excellent). Facultatif.</p></div>
+<button id="copy" hidden>Copier le bilan</button><p id="copied" class="note center" role="status"></p><textarea readonly hidden aria-label="Bilan à copier" id="manual"></textarea>
+</section>
+<section hidden id="logbook" class="card pad"><div class="row"><h2>Mes essais</h2><button id="reset" class="btntext">Effacer</button></div><div id="history"></div><p class="note">Historique temporaire, conservé dans cet onglet.</p></section>
+</div></div>
+<footer><details><summary>Mesures et mode de calcul</summary>
+<p>Le délai du premier token mesure le temps avant le premier fragment de texte. Le débit compte les tokens suivants par seconde. La durée totale comprend la préparation du texte et sa génération, hors chargement. Le premier essai peut inclure une compilation. Relance la même scène pour comparer.</p>
+<p>Le test utilise Qwen3 0.6B (DQ q4f16 sur WebGPU, int8 sur processeur), sans scène 3D. En duo libre, seul le premier nom est prérempli. Le mode guidé donne une intention à chaque personnage et garde la première ligne de chaque réponse. Les textes bruts figurent dans l’historique. Le débit cumule les périodes de génération, la durée totale inclut les quatre appels. Les fichiers viennent de Hugging Face et de jsDelivr. Le navigateur peut les garder en cache. Les messages, résultats et notes restent dans cet onglet. Le bilan copié contient les mesures, tes notes et les textes générés. Il n’est jamais envoyé automatiquement.</p>
+<label for="compute">Mode de calcul</label><div class="namebox"><select id="compute" style="font:600 1rem system-ui;border-bottom:1px solid #96aaa1"><option value="auto">WebGPU · si compatible</option><option value="wasm">Processeur · WebAssembly</option></select></div>
+</details></footer>
+</main>
+<script id="workerSource" type="text/plain">// Inference in a dedicated module worker. One request at a time.
+const lib='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0';
+let modelId='onnx-community/Qwen3-0.6B-DQ-ONNX';
+let tokenizer,model,engine;
+const now=()=>performance.now();
+function send(type,data={}) {postMessage({type,...data})}
+function visible(s) {
+  return s.replace(/<think>[\s\S]*?<\/think>/gi,'').split(/<think>/i)[0].replace(/<\|im_end\|>/g,'').trim();
+}
+async function init(device){
+  const start=now();
+  send('state',{text:'Chargement de Transformers.js…'});
+  const {AutoTokenizer,AutoModelForCausalLM,env}=await import(lib);
+  env.allowLocalModels=false;
+  env.useBrowserCache=typeof caches!=='undefined';
+  if(env.backends.onnx?.wasm) env.backends.onnx.wasm.numThreads=1;
+  let adapter;
+  if(device!=='wasm'){
+    try{adapter=await navigator.gpu?.requestAdapter()}catch{}
+  }
+  engine=adapter?.features?.has('shader-f16')?'webgpu':'wasm';
+  if(engine==='wasm'&&device!=='wasm'){send('unsupported');return;}
+  if(engine==='wasm')modelId='onnx-community/Qwen3-0.6B-ONNX';
+  send('backend',{engine});
+  let last=0;
+  const files=new Map();
+  function progress_callback(p){
+    if(!p.file)return;
+    const key=p.file;
+    const prior=files.get(key)||0;
+    if(p.status==='progress'||p.status==='done'){
+      const known=key.endsWith('.onnx_data')?291000000:key.endsWith('.onnx')?(engine==='wasm'?618000000:64200000):key.endsWith('tokenizer.json')?11400000:0;
+      const got=Math.max(prior,Number(p.loaded)||0,p.status==='done'?known:0);
+      files.set(key,got);
+      if(now()-last<140&&p.status!=='done')return;
+      last=now();
+      const mb=[...files.values()].reduce((a,b)=>a+b,0)/1e6;
+      send('progress',{mb});
+    }
+  }
+  send('state',{text:'Lecture des fichiers du modèle…'});
+  tokenizer=await AutoTokenizer.from_pretrained(modelId,{progress_callback});
+  model=await AutoModelForCausalLM.from_pretrained(modelId,{device:engine,dtype:engine==='wasm'?'int8':'q4f16',progress_callback});
+  send('loaded',{load:now()-start,engine});
+}
+async function generate({system,user,limit,prefix=""}){
+  const begin=now();
+  const clean=s=>s.replace(/<\|[^]*?\|>|<\/?think>/gi,'');
+  const prompt='<|im_start|>system\n'+clean(system)+'<|im_end|>\n<|im_start|>user\n'+clean(user)+'<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'+prefix;
+  const inputs=tokenizer(prompt,{add_special_tokens:false});
+  const nIn=inputs.input_ids.dims.at(-1);
+  let first, last, word, completeLine, count=0, buf=[], lastPaint=0, promptSeen=false;
+  // Transformers sends the prompt first, then one or more new tokens.
+  const streamer={
+    put(chunk){
+      const ids=Array.from(chunk[0],Number);
+      if(!promptSeen){
+        promptSeen=true;
+        if(ids.length>=nIn) ids.splice(0,nIn);
+      }
+      if(!ids.length)return;
+      for(const id of ids){
+        if(id===151645||id===151643)continue;
+        last=now(); first??=last;
+        buf.push(id);count++;
+      }
+      if(!count)return;
+      if(!completeLine||last-lastPaint>85){
+        const str=visible(tokenizer.decode(buf,{skip_special_tokens:true}));
+        if(str)word??=now();
+        if(str.includes('\n'))completeLine??=now();
+        if(str&&(!lastPaint||now()-lastPaint>85)){
+          send('chunk',{str:prefix+str,count,ttft:first-begin});lastPaint=now();
+        }
+      }
+    },
+    end(){}
+  };
+  const tokens=await model.generate({...inputs,streamer,max_new_tokens:limit,do_sample:true,temperature:0.65,top_p:0.85,top_k:20,repetition_penalty:1.04});
+  const end=now();
+  const raw=Array.from(tokens.tolist()[0].slice(nIn),Number);
+  const str=visible(tokenizer.decode(raw,{skip_special_tokens:true}));
+  const hitLimit=raw.length>=limit&&![151643,151645].includes(raw.at(-1));
+  const validCount=raw.filter(i=>i!==151645&&i!==151643).length;
+  const tps=count>1&&last>first?(count-1)*1000/(last-first):null;
+  if(!str)throw new Error('Le modèle a produit une réponse vide. Essaie une autre scène.');
+  send('done',{str:prefix+str,hitLimit,nIn,count:validCount,ttft:first==null?null:first-begin,firstLine:completeLine==null?null:completeLine-begin,total:end-begin,tps});
+  tokens.dispose?.();
+  for(const v of Object.values(inputs))v.dispose?.();
+}
+self.onmessage=async({data})=>{
+  try{
+    if(data.op==='init')await init(data.device);
+    else await generate(data);
+  }catch(e){
+    send('fail',{phase:data.op,message:String(e?.message||e).slice(0,550)});
+  }
+};</script>
+<script>
+function portrait(name, size=76){
+  const n=String(name).trim().toLowerCase(), k=/^k[ée]vin$/.test(n), l=n==="lucas", s=n==="sarah";
+  const d=Number.isFinite(+size)&&+size>0?+size:76, ink="#102e33";
+  const [bg,skin,shade,shine,hair]=k?["#a3ded0","#d58a53","#ad5c39","#f7b778","#202936"]:l?["#ffdb80","#ffd1a0","#e99d6d","#ffedc1","#b93f1b"]:s?["#ffbba3","#a95b3d","#783731","#db8761","#162432"]:["#badad5","#cf8968","#a25a45","#f6af8e","#454143"];
+  const p=(a,c="none",w=0,t=ink)=>'<path d="'+a+'" fill="'+c+'" stroke="'+(w?t:"none")+'" stroke-width="'+w+'"/>',
+        o=(x,y,r,c,w=0,b=r)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+b+'" fill="'+c+'" stroke="'+(w?ink:"none")+'" stroke-width="'+w+'"/>';
+  const coat=p("M15 83Q17 74 38 70L62 70Q83 74 85 83A48 48 0 0 1 15 83Z","#ff8124",2.6)+
+    p("M16 83L24 77L22 84L34 88L41 75L61 74L70 85L77 78L84 83Q72 97 51 97Q27 96 16 83","#df4b16")+
+    p("M39 58H61V73L50 85L39 73Z",shade,2)+p("M39 72L50 82L61 72L55 88H46Z","#fff4da",1.5)+
+    p("M39 67L30 75L35 87L41 81L50 90V97M61 67L70 75L65 87L59 81L50 90","#ff9325",2.1)+
+    p("M33 76L36 82M64 82L67 76M22 80L27 77","none",2.3,"#ffd058")+o(55,92,1.7,ink);
+  const head=o(25,48,6,skin,2.3,8)+o(75,48,6,skin,2.3,8)+
+    p("M25 43Q23 19 48 19Q76 17 75 43L74 53Q74 70 51 74Q26 73 26 54Z",skin,2.8)+
+    p("M30 34Q28 56 36 62Q47 74 65 66Q56 74 42 71Q28 67 27 54L27 36M28 40Q42 41 56 29Q60 37 73 40V30L50 24L30 26",shade)+
+    p("M62 36Q70 38 71 45M37 36L43 34","none",2.3,shine);
+  const eyes=[40,61].map(x=>o(x,47,5.8,"#fff8de",0,6.2)+o(x+(l?-1.3:1.3),47,3.3,ink,0,4.8)+o(x+(l?-2:0),45,1.25,"white")).join("")+
+    p(l?"M33 42L45 39M57 39L68 41":s?"M33 40Q38 36 44 38M56 37Q62 33 67 37":"M33 39Q38 35 44 37M56 37Q63 38 68 41","none",3.4,l?hair:ink)+
+    p("M49 47Q47 51 46 53Q48 57 54 54",shade,1.6)+o(50,52,2.25,shine,0,1.2);
+  const style=k?
+    p("M27 43Q21 41 22 34C13 33 15 21 24 21C22 11 33 10 37 14C38 4 51 3 54 11C61 3 71 11 68 17C79 13 84 24 78 29Q83 38 72 42L70 31Q61 35 56 28Q49 35 41 29Q34 36 30 32Z",hair,2.8)+
+    p("M21 27Q22 21 28 25Q25 16 34 17M41 14Q43 8 49 12M57 16Q61 10 65 15M69 22Q74 18 76 24M34 26Q38 21 41 25","none",3.3,"#46556a")+
+    p("M28 45L23 43M72 45L77 43M49 46Q51 44 52 46","none",3.2)+o(39,47,9.7,"none",3.1,9.3)+o(62,47,9.7,"none",3.1,9.3)+
+    p("M39 61Q51 65 62 59Q58 69 49 68Q43 68 39 61","#fff9df",1.6)+
+    p("M50 57C45 54 41 59 35 59Q36 66 50 61Q61 66 66 58C59 61 56 54 50 57",hair,1.2)
+    :l?
+    p("M26 44Q17 37 24 28Q16 25 21 15Q25 18 31 16C39 11 45 7 55 12Q64 1 70 14Q82 15 78 26Q83 33 74 44L70 30Q65 30 61 25Q50 34 30 31Z","#ec631c",2.6)+
+    p("M24 23Q35 26 44 18Q51 14 56 18M58 16Q63 11 66 16M69 21Q75 19 74 26","none",3.3,"#ffad3e")+
+    p("M26 49Q30 56 36 58Q42 55 50 57Q59 55 66 57L74 48Q77 68 63 72L58 76L54 74L49 77Q24 74 26 49Z",hair,2.4)+
+    p("M32 59L36 64M39 67L44 70M62 67L66 63M58 70L56 72","none",2.6,"#f77827")+
+    p("M39 59Q49 62 62 57Q60 67 50 67Q43 67 39 59","#fff4de",1.8)+
+    [33,37,64,68].map((x,i)=>o(x,i%2?54:52,1,hair)).join("")
+    :s?
+    p("M26 46C13 33 25 17 41 17Q51 12 60 18C80 17 84 37 74 47L69 36Q54 35 51 24Q45 35 30 37Z",hair,2.7)+
+    p("M25 33Q25 22 39 21M32 31Q42 28 46 20M58 22Q65 31 72 30","none",2.8,"#415267")+
+    p("M34 46L31 43M66 46L69 43","none",2.4)+
+    p("M39 59Q54 62 62 56Q60 65 50 66Q44 66 39 59","#fff9e9",1.9)+
+    p("M47 68L53 68","none",2,"#732b2c")+
+    [23,77].map(x=>o(x,59,5.3,"none",4.5,8)+ '<ellipse cx="'+x+'" cy="59" rx="5.3" ry="8" stroke="#ffd156" fill="none" stroke-width="2.7"/>').join("")
+    :p("M24 43C17 8 80 5 76 42L66 29Q52 36 33 32L28 43Z",hair,2.4)+p("M40 60Q49 67 60 59","none",2.4);
+  return '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="'+d+'" height="'+d+'" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">'+
+    o(50,50,48,bg,3)+p("M7 39H93M6 50H94M8 61H92M12 72H88","none",1.5,"#102e332b")+
+    coat+'<g transform="rotate('+(k?-5:l?4:-3)+' 50 50)">'+
+    (s?o(49,17,15,hair,2,12)+p("M38 15Q42 7 52 10","none",3,"#455066")+p("M36 20Q50 13 63 20","none",4,"#c68adc"):"")+
+    head+eyes+style+'</g>'+o(50,50,48,"none",3)+'</svg>';
+}
+const $=id=>document.getElementById(id),put=(id,txt)=>{$(id).textContent=txt};
+const scenes=[
+  {title:'La revanche',place:'Cour · 14 h 30',other:'Lucas',story:'Hier, Lucas a battu Kévin 11 à 7 au basket. Kévin veut rejouer avant l’appel. Lucas en profite pour le taquiner.',a:'Mauvais perdant, il trouve toujours une excuse.',b:'Calme, il a la vanne facile.',anchor:'Lucas a gagné 11 à 7, Kévin a perdu.',ask:'Qui a gagné hier ? Tu te souviens du score ?',check:'Lucas reste-t-il le vainqueur ? Le score de 11 à 7 est-il respecté ?'},
+  {title:'La place gardée',place:'Cantine · 12 h 15',other:'Sarah',story:'Kévin a posé sa veste sur la chaise à côté de lui pour garder la place de Sarah. Elle le remarque. Ils se plaisent, mais aucun des deux ne veut l’avouer.',a:'Il fanfaronne quand il est gêné.',b:'Observatrice, elle aime le faire rougir.',anchor:'C’est la veste de Kévin. Il garde une place pour Sarah.',ask:'Pour qui tu gardes cette chaise avec ta veste ?',check:'La place est-elle pour Sarah ? Est-ce qu’on comprend leur attirance sans déclaration explicite ?'},
+  {title:'Le service de trop',place:'Cuisine · 18 h 45',other:'Lucas',story:'Lucas a laissé Kévin faire toute la vaisselle hier. Ce soir, il lui demande de le remplacer encore pour finir son match. Kévin refuse.',a:'Direct, il veut qu’on respecte son travail.',b:'Il négocie dès qu’il est de corvée.',anchor:'Kévin a déjà fait la vaisselle seul hier et refuse ce soir.',ask:'Pourquoi tu refuses de remplacer Lucas ce soir ?',check:'Qui a fait la vaisselle hier ? Kévin maintient-il son refus ?'},
+  {title:'Le refrain',place:'Buanderie · 10 h 20',other:'Sarah',story:'Ce matin, Kévin chantait si fort sous la douche que Sarah lui a demandé de se taire. Maintenant, elle fredonne le même air en pliant le linge. Il la surprend.',a:'Il sait saisir une occasion de taquiner.',b:'Fière, elle se défend avec humour.',anchor:'Ce matin Kévin chantait. Maintenant c’est Sarah qui fredonne.',ask:'Pourquoi tu souris depuis que Sarah est entrée à la buanderie ?',check:'Les deux moments sont-ils bien distingués ? La situation est-elle drôle sans être forcée ?'}
+];
+let mode=0,worker=null,busy=false,loaded=false,device='',loadTime=null,runs=[],current=null,timer,started=0,stage='',draft,workerURL=null,session=0,background=false;
+const s=()=>scenes[+$('scene').value];
+const labels=['Duo','Gardien','Journal'];
+const show=(id,on)=>$(id).hidden=!on;
+const fmt=(n,k=1)=>n==null?'—':n.toFixed(k).replace('.',',');
+const sec=n=>n==null?'—':fmt(n/1000,2)+' s';
+const modeName=()=>device==='webgpu'?'WebGPU · 4 bits':device==='wasm'?'CPU · 8 bits':'Calcul local';
+const make=(tag,txt,cl)=>{let a=document.createElement(tag);if(txt!==undefined)a.textContent=txt;if(cl)a.className=cl;return a};
+const scoreLabels=['Français naturel','Cohérence','Personnalité'];
+const noteWifi=()=>put('download',loaded?'Modèle en mémoire. Relance le test pour comparer.':($('compute').value==='wasm'?'Mode processeur · environ 660 Mo':'Premier chargement · environ 400 Mo')+' avec le moteur. Wi-Fi conseillé. Garde cet onglet ouvert.');
+scenes.forEach((v,i)=>$('scene').add(new Option(v.title,String(i))));
+function clearResult(){
+  current=null;
+  ['flow','live','warn','stats','round','copied','manual','activity'].forEach(k=>put(k,''));
+  ['first','speed','time'].forEach(k=>put(k,'—'));
+  ['copy','rate','live','manual','err','bar'].forEach(k=>show(k,false));
+  show('empty',true);$('manual').value='';
+}
+function renderScene(){
+  const item=s();
+  clearResult();
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode));
+  put('title',['Test de dialogue','Parler à Kévin','Journal de Kévin'][mode]);
+  put('output',['Conversation','Réponse de Kévin','Journal intime'][mode]);
+  put('empty',['Les répliques apparaîtront ici à mesure que le modèle les écrit sur ton appareil.','Kévin répondra à ta question à partir de la scène choisie.','Le modèle écrira la scène du point de vue de Kévin.'][mode]);
+  put('place',item.place);put('story',item.story);
+  $('actors').innerHTML='<div class="actor">'+portrait('Kévin')+'<b>Kévin</b></div><span class="versus" aria-hidden="true">···</span><div class="actor">'+portrait(item.other)+'<b>'+item.other+'</b></div>';
+  $('traits').innerHTML='<span class="trait"><b>Kévin</b> · '+item.a+'</span><span class="trait"><b>'+item.other+'</b> · '+item.b+'</span>';
+  show('duos',mode===0);show('guard',mode===1);show('journal',mode===2);
+  $('message').value=item.ask;
+  updateBtn();noteWifi();
+}
+function updateBtn(){
+  $('start').classList.toggle('stop',busy);
+  put('label',busy?'Arrêter':mode===1?'Poser ma question':current?'Rejouer la scène':mode===2?'Écrire le journal':'Lancer le test');
+  put('symbol',busy?'■':current&&mode!==1?'↻':'▶');
+  document.querySelectorAll('[data-mode],select,#message,#guided,#reset').forEach(e=>e.disabled=busy);
+}
+$('guided').onchange=renderScene; $('scene').onchange=renderScene;
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(!busy&&mode!==+b.dataset.mode){mode=+b.dataset.mode;renderScene()}});
+function makePrompt(){
+  const v=s(),q=$('message').value.trim();
+  const cast=v.story;
+  const context=cast;
+  let system='Écris un dialogue en français entre deux détenus. Seulement les paroles, sans titre, sans commentaire. Ils se tutoient.';
+  let task='Écris un échange vivant de 4 lignes sur cette scène. Les deux amis parlent à tour de rôle. Mentionne le score si la scène parle de basket. Chaque ligne commence par Kévin : ou '+v.other+' :';
+  if(mode===1){
+    system='Tu es Kévin. Voici ton souvenir : '+['Tu as perdu contre Lucas au basket hier, 11 à 7. Tu veux rejouer avant l’appel.','Tu gardes la place de Sarah avec ta veste à la cantine. Tu es secrètement amoureux.','Tu as fait la vaisselle tout seul hier. Tu ne veux pas remplacer Lucas ce soir.','Tu chantais sous la douche ce matin et Sarah t’a fait taire. Maintenant Sarah fredonne la même chanson.'][+$('scene').value]+' '+v.anchor+' Réponds en français comme Kévin en une phrase. Parle à la première personne.';
+    const hist=runs.filter(r=>r.mode===mode&&r.scene===v.title).slice(-2);
+    task=(hist.length?'Vos derniers échanges :\n'+hist.map(r=>'Gardien : '+r.q+'\nKévin : '+r.str.slice(0,220)).join('\n')+'\n':'')+q;
+  }
+  if(mode===2)system='Tu écris un journal intime en français. Souviens-toi de ce qui vient de se passer.';if(mode===2)task='Écris le journal intime de Kévin, à la première personne, en trois courtes phrases. Il raconte ce moment et confie une pensée qu’il a gardée pour lui. Aucun titre.';
+  return {op:'generate',system,user:mode===1?task:context+'\n'+task,limit:[145,76,116][mode],prefix:mode===0?'Kévin :':''};
+}
+function removeWorker(){
+  if(worker)worker.terminate();worker=null;loaded=false;
+  if(workerURL)URL.revokeObjectURL(workerURL);workerURL=null;
+  loadTime=null;device='';put('backend','Calcul local');put('engine','En attente');
+}
+function end(){
+  clearInterval(timer);busy=false;show('bar',false);updateBtn();noteWifi();
+}
+function fail(msg,unsupported=false){
+  const cpu=device==='wasm'||$('compute').value==='wasm';
+  const desc=unsupported?'WebGPU 16 bits indisponible ici. Le mode processeur utilise une autre version de Qwen3 0.6B et nécessite environ 660 Mo.':
+    (/fetch|import|network|connect|https|load failed/i.test(msg)?'Le navigateur n’a pas pu charger les fichiers. Vérifie le Wi-Fi et réessaie dans Safari.':
+    'Le test s’est arrêté. Ferme les autres onglets lourds, puis réessaie.'+(!cpu?' Tu peux aussi utiliser le mode processeur.':''));
+  removeWorker();end();show('empty',false);put('round','');put('activity','');show('err',true);put('errorText',desc);put('reason',msg);show('cpu',!cpu);
+  put('cpu','Essayer le CPU · ≈ 660 Mo');put('loading','Aucun résultat pour cet essai.');
+  put('label','Réessayer');$('err').scrollIntoView({block:'nearest'});
+}
+function metrics(d){
+  put('first',sec(d.ttft));put('speed',fmt(d.tps));put('time',sec(d.total));
+}
+const guidance=[
+ [
+  ['Tu es Kévin, un mauvais perdant. Hier, tu as perdu 11 à 7 au basket contre Lucas.','Tu es Lucas. Hier tu as battu Kévin 11 à 7 au basket et tu aimes bien le taquiner.'],
+  ['Demande à Lucas si vous pouvez refaire un match de basket avant l’appel.','Taquine Kévin en lui rappelant le score exact du match.','Trouve une excuse pour expliquer ta défaite.','Réponds à son excuse et accepte la revanche.']
+ ],
+ [
+  ['Tu es Kévin. À la cantine, tu gardes la place de Sarah avec ta veste. Elle te plaît, tu veux le cacher.','Tu es Sarah. Kévin a mis sa veste sur la chaise à côté de lui pour te garder la place. Il te plaît, tu es amusée.'],
+  ['Propose à Sarah la place à côté de toi.','Taquine Kévin à propos de sa veste sur la chaise.','Invente une excuse pour expliquer la présence de ta veste.','Réagis à son excuse avec un peu de tendresse et assieds-toi.']
+ ],
+ [
+  ['Tu es Kévin. Hier tu as fait la vaisselle à la place de Lucas. Tu en as marre.','Tu es Lucas. Hier Kévin a fait la vaisselle pour toi. Tu veux encore lui laisser la corvée pour finir ton match.'],
+  ['Rappelle à Lucas que ce soir, c’est à lui de faire la vaisselle.','Demande à Kévin de te remplacer pour que tu finisses ton match.','Refuse en rappelant ce qui s’est passé hier.','Accepte de faire la vaisselle de mauvaise grâce.']
+ ],
+ [
+  ['Tu es Kévin. Sarah t’a demandé de ne plus chanter sous la douche. Tu la surprends en train de fredonner la même chanson en pliant du linge.','Tu es Sarah. Tu fredonnes la chanson de Kévin malgré toi. Ce matin tu lui as demandé de se taire sous la douche.'],
+  ['Fais remarquer à Sarah en riant que tu reconnais sa chanson.','Fais semblant de ne pas savoir de quoi il parle.','Rappelle-lui ce qu’elle t’a dit sous la douche ce matin.','Reconnais que tu ne peux plus te sortir cet air de la tête.']
+ ]
+];
+let turns=[];
+function playTurn(){
+ const i=turns.length,v=s(),a=guidance[+$('scene').value],speaker=i%2?v.other:'Kévin',other=i%2?'Kévin':v.other;
+ const system=a[0][i%2]+' Tu parles directement à '+other+' en français oral. Tu le tutoies. Donne uniquement tes paroles, une courte phrase. Aucun nom devant la réplique.';
+ const user=(i?other+' vient de te dire « '+turns[i-1].spoken+' »\n':'')+a[1][i];
+ stage='Réplique '+(i+1)+' sur 4';
+ worker.postMessage({op:'generate',system,user,limit:52});
+}
+const speakerName=i=>i%2?s().other:'Kévin';
+const transcript=()=>turns.map((d,i)=>speakerName(i)+' : '+d.spoken).join('\n');
+function acceptTurn(d){
+ const spoken=d.str.split('\n')[0].replace(/^\**(K[ée]vin|Lucas|Sarah)\**\s*[:：–-]\**\s*/i,'').trim()||d.str;
+ turns.push({...d,spoken});
+ if(turns.length<4){put('live',transcript());playTurn();return}
+ const sum=k=>turns.reduce((a,t)=>a+t[k],0);
+ const active=turns.filter(t=>t.tps&&t.count>1),n=active.reduce((a,t)=>a+t.count-1,0);
+ finish({str:transcript(),firstLine:turns[0].total,ttft:turns[0].ttft,nIn:sum('nIn'),count:sum('count'),tps:n?n/active.reduce((a,t)=>a+(t.count-1)/t.tps,0):null,total:performance.now()-started,hitLimit:turns.some(t=>t.hitLimit),raw:turns.map(t=>t.str)});
+}
+
+function beginGeneration(){
+  stage='Génération du texte';started=performance.now();show('bar',false);show('live',true);
+  put('live','…');
+  turns=[];if(draft.guided)playTurn();else worker.postMessage(draft.prompt);
+  if(matchMedia('(max-width:790px)').matches)$('start').scrollIntoView({block:'start'});
+}
+function views(d){
+  const base=$('flow');base.replaceChildren();
+  if(d.mode===1)base.append(make('p','« '+d.q+' »','soft'));
+  const lines=d.str.split(/\n+/g).filter(x=>x.trim());
+  for(let line of lines){
+    const m=line.match(/^\s*(?:[-*•]\s*)?\**(K[ée]vin|Lucas|Sarah)\**\s*[:：–-]\**\s*(.*)$/i);
+    if(d.mode===0&&m){
+      const isK=m[1].toLowerCase().startsWith('k');
+      const box=make('div',undefined,'line'+(isK?'':' alt'));
+      box.innerHTML=portrait(m[1],35);
+      const word=make('div');word.append(make('b',m[1]),document.createTextNode(m[2]));box.append(word);base.append(box);
+    }else base.append(make('p',line,'caption'));
+  }
+  put('warn',[d.hitLimit?'Limite de texte atteinte. La fin peut être coupée.':'',d.background?'Onglet masqué pendant le test. Temps à confirmer.':''].filter(Boolean).join(' '));
+}
+function ratings(r){
+  put('check',s().check);$('scores').replaceChildren();
+  scoreLabels.forEach((name,i)=>{
+    const row=make('div',undefined,'scores'),buttons=make('div',undefined,'score');row.append(make('span',name),buttons);
+    for(let j=1;j<=5;j++){
+      const b=make('button',j);b.setAttribute('aria-label',name+' '+j+' sur 5');b.setAttribute('aria-pressed',r.ratings[i]===j);
+      b.onclick=()=>{r.ratings[i]=r.ratings[i]===j?null:j;ratings(r);logs();put('copied','');show('manual',false)};
+      buttons.append(b);
+    }
+    $('scores').append(row);
+  });
+}
+const scores=r=>r.ratings.map((n,i)=>n?scoreLabels[i]+' '+n+'/5':'').filter(Boolean).join(' · ');
+const summary=r=>'#'+r.num+' · '+r.scene+' · '+(r.guided?'Duo guidé':labels[r.mode])+' · '+r.device;
+function details(r){return '1er token '+sec(r.ttft)+' · '+fmt(r.tps)+' tokens/s · '+sec(r.total)+' au total'}
+function logs(){
+  show('logbook',!!runs.length);$('history').replaceChildren();
+  [...runs].reverse().forEach(r=>{
+    const a=make('details',undefined,'log'),sum=make('summary',summary(r));
+    sum.append(make('small',details(r)));
+    a.append(sum);
+    if(r.raw){let raw=make('details');raw.append(make('summary','Sorties brutes du modèle'),make('pre',r.raw.join('\n---\n')));a.append(raw)}if(r.q)a.append(make('p',r.q,'soft'));
+    a.append(make('pre',r.str),make('p',scores(r),'note'));$('history').append(a);
+  });
+}
+function finish(d){
+  end();current={...d,...draft,num:runs.length+1,loadTime,device:modeName(),ratings:[null,null,null],background,session};
+  runs.push(current);put('round','Essai '+current.num);views(current);metrics(d);ratings(current);logs();
+  put('stats',d.count+' tokens générés'+(mode===0&&d.firstLine!=null?' · Première ligne en '+sec(d.firstLine):''));
+  put('activity','');show('live',false);show('copy',true);show('rate',true);updateBtn();
+}
+function handle({data:d}){
+  if(d.type==='unsupported')return fail('Accélération WebGPU avec shader-f16 non détectée dans le navigateur.',true);
+  if(d.type==='fail')return fail(d.message);
+  if(d.type==='state'){stage=d.text;return}
+  if(d.type==='backend'){device=d.engine;put('engine',modeName());put('backend',modeName())}
+  if(d.type==='progress'){
+    const max=device==='wasm'?630:367;
+    $('bar').value=Math.min(99,100*d.mb/max);
+    stage=d.mb>=max-2?'Préparation du modèle…':'Lecture du modèle · '+Math.round(d.mb)+' Mo';
+  }
+  if(d.type==='loaded'){
+    loaded=true;loadTime=d.load;session++;put('loading','Chargement du modèle en '+sec(loadTime)+' (cache éventuel inclus).');beginGeneration();
+  }
+  if(d.type==='chunk'&&draft.guided){put('live',transcript()+(turns.length?'\n':'')+speakerName(turns.length)+' : '+d.str);put('first',sec(turns[0]?.ttft??d.ttft));return}
+  if(d.type==='chunk'){put('live',d.str);put('first',sec(d.ttft));stage='Génération · '+d.count+' tokens'}
+  if(d.type==='done'){if(draft.guided)acceptTurn(d);else finish(d)}
+}
+function start(){
+  if(busy){removeWorker();end();put('activity','Test interrompu.');put('round','');put('loading','Chargement à refaire depuis le cache si disponible.');show('live',false);return}
+  if(mode===1&&!$('message').value.trim()){$('message').focus();return}
+  clearResult();busy=true;background=document.hidden;updateBtn();
+  draft={mode,guided:mode===0&&$('guided').checked,scene:s().title,q:mode===1?$('message').value.trim():'',prompt:makePrompt()};
+  started=performance.now();stage='Démarrage…';put('activity',stage);
+  show('empty',false);put('round','En cours');
+  timer=setInterval(()=>{put('activity',stage+' · '+fmt((performance.now()-started)/1000)+' s')},210);
+  if(loaded){beginGeneration();return}
+  show('bar',true);$('bar').value=0;
+  try{
+    workerURL=URL.createObjectURL(new Blob([$('workerSource').textContent],{type:'text/javascript'}));
+    worker=new Worker(workerURL,{type:'module'});
+    worker.onerror=e=>fail(e.message||'Erreur du module de calcul (mémoire ou compatibilité).');
+    worker.onmessage=handle;
+    worker.postMessage({op:'init',device:$('compute').value});
+  }catch(e){fail(e.message)}
+}
+document.addEventListener('visibilitychange',()=>{if(busy&&document.hidden)background=true});
+$('start').onclick=start;
+$('cpu').onclick=()=>{$('compute').value='wasm';removeWorker();noteWifi();start()};
+$('compute').onchange=()=>{removeWorker();clearResult();renderScene();put('loading','Chargement à mesurer au prochain essai.')};
+$('reset').onclick=()=>{runs=[];renderScene();logs()};
+$('copy').onclick=async()=>{
+  const data='Le Parloir · Qwen3 0.6B · Transformers.js 4.3.0 · hors 3D\n'+runs.map(r=>[
+    summary(r),'Chargement session '+r.session+' : '+sec(r.loadTime),details(r),
+    r.nIn+' tokens en entrée · '+r.count+' en sortie'+(r.mode===0&&r.firstLine?' · Première ligne en '+sec(r.firstLine):''),
+    r.hitLimit?'Réponse tronquée':'',r.background?'Onglet passé en arrière-plan':'',scores(r),r.q?'Gardien : '+r.q:'',r.str,r.raw?'Sorties brutes des quatre tours :\n'+r.raw.join('\n---\n'):''
+  ].filter(Boolean).join('\n')).join('\n\n');
+  try{await navigator.clipboard.writeText(data);put('copied','Bilan copié · '+runs.length+' essai'+(runs.length>1?'s':''))}
+  catch{show('manual',true);$('manual').value=data;$('manual').focus();$('manual').select();put('copied','Sélectionne le texte puis touche Copier.')}
+};
+renderScene();
+</script></body></html>
